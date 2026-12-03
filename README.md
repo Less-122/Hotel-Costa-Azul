@@ -132,6 +132,13 @@ Hotel-Costa-Azul/
 - **Mis reservaciones.** Nueva pantalla del huésped con el código de confirmación y accesos directos a pagar y cancelar.
 - **Libro de pagos al cancelar.** Solo se inserta la `Devolución`; la penalización retenida ya no se guarda como una fila aparte, y la parte sin cubrir se anota en las notas de la reservación.
 - **Pago en línea.** Acepta reservaciones `Activa` y `En curso`, igual que recepción.
+- **Correcciones tras la evaluación U4-E2 / análisis propio (U4-E3).**
+  - `recep.php`: tras un POST rechazado ya no se muestra el aviso verde de la reservación anterior junto al error (el aviso por URL solo se muestra en GET).
+  - `pagos.php`: el pago registrado en recepción usa el canal `Recepción`; con `Terminal recepción` el `CHECK ck_pago_canal` rechazaba el INSERT.
+  - `pagar.php`: un pago normal ya no cancela la reservación; la cancelación posterior al pago solo ocurre si el huésped llega desde **Cancelar reservación** (`cancelar_penalizacion=1`).
+  - `poli.php`: al guardar una política se guardan `horas_anticipacion` y `cobra_primera_noche` interpretadas de su descripción (antes quedaban siempre en 72 h y cobro de la primera noche) y el aviso indica las reglas aplicadas.
+  - `repo.php`: la ocupación incluye las reservaciones `Finalizada`.
+  - `esquemaBD.sql`: `DROP DATABASE IF EXISTS`.
 - **Si algo no se ve como debe** tras copiar archivos nuevos: confirma que están en `C:\xampp\htdocs\Hotel-Costa-Azul` y recarga con Ctrl+F5.
 
 ## Limitaciones conocidas y mejoras posibles
@@ -141,11 +148,10 @@ Hotel-Costa-Azul/
 - RNF-06 (respuesta de 3 segundos): el servidor mide cada petición (cabeceras `X-Response-Time` y `X-SLA-3s-Status`) y registra en el log las que pasan de 3 segundos; las pantallas de pagos, reportes y cancelación también lo registran en la consola del navegador. Falta un informe formal de mediciones.
 - La penalización que excede lo pagado no se cobra en el momento: queda como "pendiente de cobro" en las notas de la reservación, sin una fila en `pago`, por lo que no aparece en los reportes de ingresos ni en el saldo.
 - Las filas antiguas de tipo `Penalización` con canal `Retención` (de versiones previas) siguen existiendo en la BD si se conservaron datos; los reportes las excluyen para no duplicar ingresos.
-- El plazo y el cargo de la política de cancelación se leen del texto de su descripción (por ejemplo "72 horas", "3 días" o "primera noche"); si no se puede interpretar, se usa 72 horas por defecto. No hay columnas propias para estos datos.
-- `esquemaBD.sql` comienza con `DROP DATABASE hotel_costa_azul;`, que falla si la base aún no existe; usar `DROP DATABASE IF EXISTS` evitaría el paso manual de crearla.
+- El plazo y el cargo de la política de cancelación se interpretan del texto de su descripción al guardarla (por ejemplo "72 horas", "3 días" o "primera noche") y se guardan en `horas_anticipacion` y `cobra_primera_noche`; si no se puede interpretar el plazo, se usa 72 horas. La pantalla de políticas muestra las reglas que quedaron aplicadas.
 - La conexión usa por defecto el usuario `root` sin contraseña (solo para desarrollo). El bloqueo por intentos fallidos se guarda en archivos temporales del servidor, no en la BD.
 - La disponibilidad de un día depende de las reservaciones activas o en curso por fecha; `disponible` en `habitacion` refleja la ocupación actual que marca recepción.
-- Mejoras posibles: cargar la configuración desde un archivo `.env` fuera del repositorio, guardar el plazo de la política en columnas propias y agregar la notificación por correo.
+- Mejoras posibles: cargar la configuración desde un archivo `.env` fuera del repositorio, agregar la notificación por correo.
 
 ## Responsables
 
